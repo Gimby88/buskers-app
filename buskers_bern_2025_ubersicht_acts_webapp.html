@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buskers Bern 2025 – Übersicht & Acts</title>
+  <style>
+    /* ===== Theme ===== */
+    :root{
+      --bg:#070b17; --bg2:#0d1731; --card:#0f1a34; --fg:#eef3ff; --muted:#b8c3db; --accent:#ff7a00; --line:#24365f;
+      --pill:#1b294a; --shadow:0 10px 30px rgba(0,0,0,.35); --radius:16px;
+      --cat-music:#2a3f7a; --cat-circus:#7a2a68; --cat-theatre:#2a7a5a; --cat-install:#6a4a1f; --cat-comedy:#7a3b2a; --cat-family:#2a677a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background:radial-gradient(1200px 800px at 10% -10%, #162246 0%, transparent 60%), radial-gradient(1000px 800px at 110% 10%, #19113b 0%, transparent 55%), var(--bg); color:var(--fg)}
+
+    /* Fancy animated blobs */
+    .bg-blob{position:fixed; inset:auto auto 10% -10%; width:420px; height:420px; filter:blur(50px); opacity:.25; pointer-events:none; z-index:0; border-radius:50%; background:conic-gradient(from 90deg, #ff7a00, #f04, #5df, #ff7a00)}
+    .bg-blob.b2{left:auto; right:-12%; bottom:60%; width:520px; height:520px}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+    .bg-blob{animation:float 9s ease-in-out infinite}
+
+    header{position:sticky; top:0; z-index:5; padding:22px 16px; background:linear-gradient(175deg, rgba(6,10,20,.85) 0%, rgba(13,23,49,.85) 60%, rgba(6,10,20,.85) 100%); backdrop-filter: blur(10px); border-bottom:1px solid #1b2b4d}
+    .wrap{max-width:1150px;margin:0 auto; position:relative; z-index:1}
+    h1{margin:0 0 6px;font-size:clamp(22px,3.2vw,36px); letter-spacing:.3px}
+    h2{margin:22px 0 10px;font-size:22px}
+
+    .kpis{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .pill{background:var(--pill);border:1px solid var(--line);color:#dfe7ff;padding:6px 10px;border-radius:999px;font-size:13px; box-shadow:var(--shadow)}
+
+    .controls{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 48px; gap:10px; margin:14px 0 6px}
+    input,select,button,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #2b3a64;background:#0c1834;color:#e9efff; outline:none}
+    input::placeholder{color:#8ea1c7}
+    button{cursor:pointer;background:#13254a;border-color:#29406a; transition:.15s transform}
+    button:hover{transform:translateY(-1px)}
+    button.primary{background:var(--accent); color:#000; border:none}
+    .toggle{display:flex;align-items:center;justify-content:center}
+
+    main{position:relative; z-index:1}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .card{position:relative;background:linear-gradient(180deg, rgba(20,32,68,.9), rgba(10,18,40,.95));border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow); transition: transform .12s ease, box-shadow .12s ease}
+    .card:hover{transform:translateY(-2px)}
+
+    .row{display:flex; justify-content:space-between; gap:8px; align-items:baseline}
+    .name{font-weight:700; font-size:17px; display:flex; gap:8px; align-items:center}
+    .avatar{width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#2e3f72,#22305b); display:inline-grid; place-items:center; font-size:12px; color:#cfe}
+
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:#1d2a47;border:1px solid #2a3b61;color:#b9c7e8;font-size:12px;margin-left:6px}
+    .tag[data-cat="Music"]{background:var(--cat-music)}
+    .tag[data-cat="Circus/Acrobatics"]{background:var(--cat-circus)}
+    .tag[data-cat="Theatre/Dance"]{background:var(--cat-theatre)}
+    .tag[data-cat="Installation/Interactive"]{background:var(--cat-install)}
+    .tag[data-cat="Comedy"]{background:var(--cat-comedy)}
+    .tag[data-cat="Family/Kids"]{background:var(--cat-family)}
+
+    .muted{color:var(--muted);font-size:13px}
+    .schedule{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+    .slot{padding:10px;border:1px dashed #2b3a60;border-radius:12px;display:flex;justify-content:space-between;gap:10px;align-items:center; background:#0b1733}
+    .slot small{color:#a8b6d6}
+    .slot button{width:auto;padding:6px 10px;border-radius:8px}
+
+    .section{background:linear-gradient(180deg,#0e1a35,#0a152b);border:1px solid #22335a;border-radius:var(--radius);padding:14px;margin:16px 0; box-shadow:var(--shadow)}
+    .form{display:grid;grid-template-columns:1.4fr .9fr 1fr 1fr .9fr auto; gap:8px; align-items:end}
+
+    .links a{color:#ffd8b5}
+    .footer{margin:28px 0 40px;color:#cfe}
+    .hidden{display:none}
+
+    /* Favorites */
+    .fav{background:transparent;border:1px solid #2a3a62; border-radius:10px}
+    .fav[aria-pressed="true"]{background:#ffd54a;color:#222;border-color:#ffd54a}
+
+    /* Print */
+    @media print{
+      header, .section, .links {display:none}
+      body{background:#fff; color:#000}
+      .card{border:1px solid #ccc; box-shadow:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blob"></div><div class="bg-blob b2"></div>
+  <header>
+    <div class="wrap">
+      <h1>Buskers Bern 2025 – kompakte Übersicht</h1>
+      <div class="muted">7.–9. August 2025 · täglich ca. 18:00–24:30 · Untere Altstadt · Afterparty im Maison Buskers</div>
+      <div class="kpis" id="kpis"></div>
+      <div class="controls">
+        <input id="q" placeholder="Suche nach Act, Genre, Herkunft …" />
+        <select id="cat">
+          <option value="">Alle Kategorien</option>
+          <option>Music</option>
+          <option>Circus/Acrobatics</option>
+          <option>Theatre/Dance</option>
+          <option>Installation/Interactive</option>
+          <option>Comedy</option>
+          <option>Family/Kids</option>
+        </select>
+        <select id="origin">
+          <option value="">Alle Herkunft</option>
+        </select>
+        <select id="day">
+          <option value="">Alle Tage</option>
+          <option value="2025-08-07">Do 07.08.</option>
+          <option value="2025-08-08">Fr 08.08.</option>
+          <option value="2025-08-09">Sa 09.08.</option>
+        </select>
+        <button id="print" class="toggle" title="Für Ausdruck optimieren">🖨️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h2>Acts 2025</h2>
+    <div class="grid" id="grid"></div>
+
+    <h2>Zeiten & Bühnen (manuell ergänzen)</h2>
+    <div class="section">
+      <div class="form">
+        <select id="actSelect"></select>
+        <select id="daySelect">
+          <option value="2025-08-07">Do 07.08.</option>
+          <option value="2025-08-08">Fr 08.08.</option>
+          <option value="2025-08-09">Sa 09.08.</option>
+        </select>
+        <input id="stage" placeholder="Bühne/Ort (z. B. Kramgasse 42)" />
+        <input id="start" type="time" value="18:00" />
+        <input id="end" type="time" value="18:30" />
+        <button id="add" class="primary">Slot hinzufügen</button>
+      </div>
+      <div class="muted" style="margin-top:8px">Diese Angaben stammen aus dem <em>gedruckten Programmheft</em> – hier kannst du sie für die App festhalten. Lokal gespeichert (Browser/LocalStorage).</div>
+    </div>
+
+    <h2>Wichtig für deinen Besuch</h2>
+    <ul>
+      <li>Bändeli/Programm: Regulär CHF 20, Solidarisch CHF 30, Kinder CHF 5 (3‑Tage‑Eintritt). Zeiten & Orte stehen im gedruckten Heft.</li>
+      <li>Bring Bargeld fürs Hutgeld (Wechseln an Infoständen möglich).</li>
+      <li>Festivalzeiten: Do–Sa, 7.–9. August 2025, ca. 18:00–24:30. Danach <em>Maison Buskers</em>.</li>
+      <li>Kein Off‑Festival zwischen Kornhaus und Nydegg während der Festivalzeiten.</li>
+      <li>Festivalbüro: Rathausgasse 20. Online‑Heft verfügbar; detaillierte Auftrittszeiten nur im Print.</li>
+    </ul>
+
+    <div class="links">
+      Verweise: 
+      <a href="https://buskersbern.ch/de/programm" target="_blank">Programm (Website)</a> · 
+      <a href="https://buskers-bern.files.svdcdn.com/production/folder-assets/buskersbern.ch-2025-programmheft-online-version.pdf" target="_blank">Programmheft (PDF)</a> · 
+      <a href="https://buskersbern.ch/de/programm/programmheft" target="_blank">Infos zu Bändeli & Heft</a>
+    </div>
+
+    <div class="footer muted">Diese inoffizielle Übersicht erleichtert die Orientierung. Zeiten/Orte bitte im gedruckten Programm prüfen. © Buskers Bern für Inhalte/Namen.
+    </div>
+  </main>
+
+<script>
+// ===== Daten =====
+const ACTS = [
+  ["Age of Glass","Live Electro Pop Dub Rave","UK / IRL","Music"],
+  ["Ahmed Eid & ILYF","Arabic Pop · Palestinian Jazz","PSE / CH / USA / POL","Music"],
+  ["Anna Ki","Poetic Dance Performance","EST","Theatre/Dance"],
+  ["Bewohnte Körper Kollektiv","Kinetic-Mechanical Objects","DE","Installation/Interactive"],
+  ["Claudia Masika","Afro Fusion Reggae","KEN / SEN / BRA / HUN / CH","Music"],
+  ["Compañía La Cresta","Interactive Sound Installation","ESP","Installation/Interactive"],
+  ["Companyia Holoqué","Hologram Pinball Machine","ESP","Installation/Interactive"],
+  ["David DiAlma","Sixties/Seventies Soul Vibes","CH (Biel/Bern)","Music"],
+  ["Dynamogène","Musical Pedalling","FR","Installation/Interactive"],
+  ["Echo Town","Tribal Upbeat Rock","UK (Cornwall)","Music"],
+  ["FAYA","Contemporary World Folk","POR / ESP / DE / IT","Music"],
+  ["Les Fils Canouche","World Gipsy Jazz","FR (Angers)","Music"],
+  ["La Gâpette","Chanson Folk Rock","FR (Bretagne)","Music"],
+  ["Hermann & die Adiletten","Strassen Troubadour Brass","LVA / DE","Music"],
+  ["Kapelle Sorelle","Clowneskes Konzert","CH (Basel)","Comedy"],
+  ["Lila Juegos Reciclados","Interactive Game Installation","ESP","Installation/Interactive"],
+  ["Lotta & Stina","Acro Balance","FIN","Circus/Acrobatics"],
+  ["Luftibus","Familienkonzert","IRN / CH (Wetzikon)","Family/Kids"],
+  ["LYR Trio","Wild Strings Bal","FR / CH","Music"],
+  ["Michael Fehr & Rico Baumann","Raw Blues","CH (Bern)","Music"],
+  ["Moveo Company","Dance & Theatre","ESP","Theatre/Dance"],
+  ["Murakami Færden","Traditional Sounds","JPN / BRA / NOR","Music"],
+  ["NachoVilarP & Yllana","Interactive Street Olympics","ESP","Installation/Interactive"],
+  ["Naowel","Freak Folk · Banjo Beatbox","FR (Bretagne)","Music"],
+  ["Natascha Falcão","Forró","BRA (Recife)","Music"],
+  ["Les P’tits Bras","Aerial Acrobatics Comedy","FR","Circus/Acrobatics"],
+  ["Segah","Irish–Persian Fusion","IRL / IRN","Music"],
+  ["Simone Felbers Iheimisch","New Swiss Folk","CH (Luzern)","Music"],
+  ["Soon Circus","Acrobatic Circus Comedy","SWE","Circus/Acrobatics"],
+  ["superband","Dada Jazz Punk","CH / FIN","Music"],
+  ["Tarant3lla","Musica dal Sud Italia","IT / FR","Music"],
+  ["Tobi van Deisner","Interactive Comedy Show","DE","Comedy"],
+  ["The TWO","Creole Blues","MUS / CH (Lausanne)","Music"],
+  ["Veronikas Ndiigo","Folk · World · Pop · Jazz","CH (Luzern/Bern)","Music"],
+  ["ymedioteatro","Clownish Puppetry","ESP","Theatre/Dance"],
+  ["La Zambra","Flamenco Música & Baile","ESP (Granada/Madrid)","Theatre/Dance"],
+];
+
+// ===== Local Storage Keys =====
+const LS_SCHEDULE = 'buskers2025_schedule_v2';
+const LS_FAV = 'buskers2025_fav_v1';
+
+// ===== Elemente =====
+const grid = document.getElementById('grid');
+const q = document.getElementById('q');
+const cat = document.getElementById('cat');
+const originSel = document.getElementById('origin');
+const dayFilter = document.getElementById('day');
+const kpis = document.getElementById('kpis');
+const printBtn = document.getElementById('print');
+
+const actSelect = document.getElementById('actSelect');
+const daySelect = document.getElementById('daySelect');
+const stageInput = document.getElementById('stage');
+const startInput = document.getElementById('start');
+const endInput = document.getElementById('end');
+const addBtn = document.getElementById('add');
+
+// ===== Utils =====
+const fmtTime = t => t?.slice(0,5) ?? '';
+const fmtDay = d => ({"2025-08-07":"Do","2025-08-08":"Fr","2025-08-09":"Sa"}[d]||d);
+const initial = s => (s?.trim()?.charAt(0)||'·').toUpperCase();
+
+// ===== Store =====
+function loadJSON(key){ try { return JSON.parse(localStorage.getItem(key)||'{}'); } catch(e){ return {}; } }
+function saveJSON(key,obj){ localStorage.setItem(key, JSON.stringify(obj)); }
+let SCHEDULE = loadJSON(LS_SCHEDULE);
+let FAV = new Set(Object.keys(loadJSON(LS_FAV)||{}));
+
+// ===== KPIs & Filter-Optionen =====
+function renderKPIs() {
+  const uniqueCats = [...new Set(ACTS.map(a=>a[3]))];
+  const countries = [...new Set(ACTS.flatMap(a => a[2].split('/').map(s=>s.trim())))];
+  const slots = Object.values(SCHEDULE).reduce((n,arr)=> n + (arr?.length||0), 0);
+  kpis.innerHTML = `
+    <span class="pill">≈ ${ACTS.length} Acts</span>
+    <span class="pill">${uniqueCats.length} Kategorien</span>
+    <span class="pill">Herkünfte: ${countries.length}</span>
+    <span class="pill">eingetragene Slots: ${slots}</span>
+    <span class="pill">Favoriten: ${FAV.size}</span>
+  `;
+}
+
+function populateOrigins() {
+  const countries = [...new Set(ACTS.flatMap(a => a[2].split('/').map(s=>s.trim())))].sort();
+  for (const c of countries) {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c; originSel.appendChild(opt);
+  }
+}
+function populateActsSelect(){
+  actSelect.innerHTML='';
+  ACTS.forEach(([name])=>{
+    const opt=document.createElement('option'); opt.value=name; opt.textContent=name; actSelect.appendChild(opt);
+  })
+}
+
+// ===== Render Cards =====
+function render() {
+  const text = q.value.toLowerCase();
+  const category = cat.value;
+  const origin = originSel.value;
+  const day = dayFilter.value;
+
+  const filtered = ACTS.filter(([name, tag, orig, c]) => {
+    const t = (name + ' ' + tag + ' ' + orig + ' ' + c).toLowerCase();
+    const okText = !text || t.includes(text);
+    const okCat = !category || c === category;
+    const okOrig = !origin || orig.includes(origin);
+    const slots = (SCHEDULE[name]||[]);
+    const okDay = !day || slots.some(s=>s.day===day);
+    return okText && okCat && okOrig && okDay;
+  });
+
+  grid.innerHTML = '';
+  for (const [name, tag, orig, c] of filtered) {
+    const el = document.createElement('div');
+    el.className = 'card';
+
+    const slots = (SCHEDULE[name]||[]).slice().sort((a,b)=> (a.day+b.start).localeCompare(b.day+b.start));
+    let slotsHtml = '';
+    if (slots.length){
+      slotsHtml = `<div class="schedule">${slots.map((s,i)=>
+        `<div class='slot'>
+           <div>
+             <strong>${fmtDay(s.day)} ${fmtTime(s.start)}–${fmtTime(s.end)}</strong>
+             <div class='muted'>${s.stage||''}</div>
+             ${s.note? `<small>${s.note}</small>`: ''}
+           </div>
+           <button data-del='${name}::${i}'>Entfernen</button>
+         </div>`).join('')}</div>`
+    } else {
+      slotsHtml = `<div class='muted'>Noch keine Zeiten/Bühne erfasst.</div>`
+    }
+
+    const isFav = FAV.has(name);
+
+    el.innerHTML = `
+      <div class="row">
+        <div class="name"><span class="avatar" aria-hidden="true">${initial(name)}</span>${name}</div>
+        <div>
+          <button class="fav" aria-pressed="${isFav}" data-fav="${name}" title="Favorit">${isFav? '★' : '☆'}</button>
+          <span class="tag" data-cat="${c}">${c}</span>
+        </div>
+      </div>
+      <div class="muted">${tag}</div>
+      <div class="muted">Herkunft: ${orig}</div>
+      ${slotsHtml}`;
+
+    el.addEventListener('click', (ev)=>{
+      const favBtn = ev.target.closest('button.fav');
+      if(favBtn){
+        const n = favBtn.getAttribute('data-fav');
+        if(FAV.has(n)) FAV.delete(n); else FAV.add(n);
+        saveJSON(LS_FAV, Object.fromEntries([...FAV].map(x=>[x,true])));
+        renderKPIs(); render(); return;
+      }
+      const delBtn = ev.target.closest('button[data-del]');
+      if(delBtn){
+        const [act, idx] = delBtn.getAttribute('data-del').split('::');
+        SCHEDULE[act].splice(Number(idx),1);
+        saveJSON(LS_SCHEDULE, SCHEDULE); renderKPIs(); render();
+      }
+    });
+
+    grid.appendChild(el);
+  }
+}
+
+// ===== Add Slot =====
+addBtn.addEventListener('click', ()=>{
+  const act = actSelect.value;
+  const day = daySelect.value;
+  const stage = stageInput.value.trim();
+  const start = startInput.value;
+  const end = endInput.value;
+  if(!act || !day || !start || !end){
+    alert('Bitte Act, Tag sowie Start/Ende angeben.');
+    return;
+  }
+  SCHEDULE[act] = SCHEDULE[act] || [];
+  SCHEDULE[act].push({day, stage, start, end});
+  saveJSON(LS_SCHEDULE, SCHEDULE);
+  stageInput.value='';
+  renderKPIs();
+  render();
+});
+
+// Print
+printBtn.addEventListener('click', ()=> window.print());
+
+// ===== Start =====
+renderKPIs();
+populateOrigins();
+populateActsSelect();
+render();
+
+[q,cat,originSel,dayFilter].forEach(el=> el.addEventListener('input', render));
+</script>
+</body>
+</html>
